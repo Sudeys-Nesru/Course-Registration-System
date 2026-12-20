@@ -318,6 +318,38 @@ def create_app():
     recent_registrations_table.column("semester",width=85,anchor="center")
     recent_registrations_table.column("year",width=100,anchor="center")
     recent_registrations_table.pack(fill="both",expand=True)
+    #function to load the five most recent registrations
+    def refresh_recent_registrations():
+         #clear old records from the table
+         for item in recent_registrations_table.get_children():
+              recent_registrations_table.delete(item)
+         cursor = connection.cursor()
+         try:
+              cursor.execute(
+                   """
+                        SELECT 
+                              student_id,
+                              course_code,
+                              semester,
+                              academic_year
+                        FROM registrations
+                        ORDER BY registration_date DESC, registration_id DESC
+                        LIMIT 5
+                   """
+              )
+              records = cursor.fetchall()
+              for record in records:
+                   recent_registrations_table.insert(
+                        "",
+                        "end",
+                        values=record
+                   )
+         except Exception as e:
+            messagebox.showerror(
+                 "Recent Registrations Error",str(e)
+            )
+         finally:
+              cursor.close()
 
     #function to get dashboard numbers directly from sqlite
     def refresh_dashboard():
@@ -340,6 +372,7 @@ def create_app():
     #function to refresh dashboard when its opened
     def show_dashboard_page():
          refresh_dashboard()
+         refresh_recent_registrations()
          show_page(dashboard_tab)
 
 
