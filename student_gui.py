@@ -1224,7 +1224,7 @@ def create_app():
         course_code_entry.configure(placeholder_text="Enter Course Code")
         course_name_entry.configure(placeholder_text=("Enter course Name"))
         course_department_entry.set("Select Department")
-        credit_hours_entry.set("Select Year")
+        credit_hours_entry.set("Select Credit hour")
 
     #function to add a course
     def add_course():
