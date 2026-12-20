@@ -126,6 +126,7 @@ def create_app():
     dashboard_tab.grid_columnconfigure(0,weight=1)
     dashboard_tab.grid_rowconfigure(1,weight=0)
     dashboard_tab.grid_rowconfigure(2,weight=1)
+    dashboard_tab.grid_rowconfigure(3,weight=0)
 
     #dashboard heading
     dashboard_title = ctk.CTkLabel(
@@ -326,6 +327,79 @@ def create_app():
     recent_registrations_table.column("semester",width=85,anchor="center")
     recent_registrations_table.column("year",width=100,anchor="center")
     recent_registrations_table.pack(fill="both",expand=True)
+
+    #quick actions panel
+    quick_actions_frame = ctk.CTkFrame(
+         dashboard_tab,
+         corner_radius=12,
+         fg_color=("white","#263449")
+    )
+    quick_actions_frame.grid(row=3,column=0,padx=20,pady=10,sticky="ew")
+    #quick actions heading
+    quick_actions_title = ctk.CTkLabel(
+         quick_actions_frame,
+         text="Quick Actions",
+         font=("Arial",18,"bold"),
+         text_color=("#173B70","#FFFFFF")
+    )
+    quick_actions_title.pack(
+         anchor="w",
+         padx=18,
+         pady=(12,8)
+    )
+    #frame holding quick action buttons
+    quick_buttons_frame = ctk.CTkFrame(
+         quick_actions_frame,
+         fg_color="transparent"
+    )
+    quick_buttons_frame.pack(
+         fill="x",
+         padx=15,
+         pady=(5,15)
+    )
+    quick_buttons_frame.grid_columnconfigure((0,1,2),weight=1)
+    #manage students button
+    manage_students_button = ctk.CTkButton(
+         quick_buttons_frame,
+         text="Manage Students",
+         command=lambda:
+         show_page(students_tab),
+         height=40,
+         corner_radius=8,
+         fg_color="#1D65A6",
+         hover_color="#174D80",
+         font=("Arial",13,"bold")
+    )
+    manage_students_button.grid(row=0,column=0,padx=8,sticky="ew")
+
+    #manage courses button
+    manage_courses_button = ctk.CTkButton(
+         quick_buttons_frame,
+         text="Manage Courses",
+         command=lambda:
+         show_page(courses_tab),
+         height=40,
+         corner_radius=8,
+         fg_color="#16856B",
+         hover_color="#116B56",
+         font=("Arial",13,"bold")
+    )
+    manage_courses_button.grid(row=0,column=1,padx=8,sticky="ew")
+
+    #manage registration button
+    manage_registrations_button = ctk.CTkButton(
+         quick_buttons_frame,
+         text="Manage Registrations",
+         command=lambda:
+         show_page(registration_tab),
+         height=40,
+         corner_radius=8,
+         fg_color="#7651A6",
+         hover_color="#5D3D88",
+         font=("Arial",13,"bold")
+    )
+    manage_registrations_button.grid(row=0,column=2,padx=8,sticky="ew")
+
     #function to display course registration overview
     def refresh_registration_chart():
          #clear previous chart contents
