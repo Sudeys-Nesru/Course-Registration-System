@@ -270,6 +270,55 @@ def create_app():
     )
     overview_heading.pack(side="left",padx=18,pady=10)
 
+    #recent registration panel
+    recent_registrations_frame = ctk.CTkFrame(
+         dashboard_lower_frame,
+         corner_radius=12,
+         fg_color=("white","#263449")
+    )
+    recent_registrations_frame.grid(row=0,column=1,padx=(5,0),pady=10,sticky="nsew")
+
+    #blue heading bar
+    recent_heading_frame = ctk.CTkFrame(
+         recent_registrations_frame,
+         corner_radius=8,
+         fg_color="#174A91",
+         height=50
+    )
+    recent_heading_frame.pack(fill="x",padx=0,pady=0)
+    recent_heading_frame.pack_propagate(False)
+    recent_heading = ctk.CTkLabel(
+         recent_heading_frame,
+         text="Recent Registrations",
+         font=("Arial",19,"bold"),
+         text_color="white"
+    )
+    recent_heading.pack(side="left",padx=18,pady=10)
+    #frame holding the recent registrations table
+    recent_table_frame = ctk.CTkFrame(
+         recent_registrations_frame,
+         fg_color="transparent"
+    )
+    recent_table_frame.pack(fill="both",expand=True,padx=10,pady=10)
+    #recent registrations table
+    recent_registrations_table = ttk.Treeview(
+         recent_table_frame,
+         columns=("student","course","semester","year"),
+         show="headings",
+         height=5
+    )
+    #table heading
+    recent_registrations_table.heading("student",text="Student ID")
+    recent_registrations_table.heading("course",text="Course Code")
+    recent_registrations_table.heading("semester",text="Semester")
+    recent_registrations_table.heading("year",text="Academic Year")
+    #column widths
+    recent_registrations_table.column("student",width=85,anchor="center")
+    recent_registrations_table.column("course",width=90,anchor="center")
+    recent_registrations_table.column("semester",width=85,anchor="center")
+    recent_registrations_table.column("year",width=100,anchor="center")
+    recent_registrations_table.pack(fill="both",expand=True)
+
     #function to get dashboard numbers directly from sqlite
     def refresh_dashboard():
          cursor = connection.cursor()
