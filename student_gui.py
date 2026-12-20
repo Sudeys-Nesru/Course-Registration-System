@@ -1,6 +1,8 @@
 #import customtkinter
+from operator import index
+
 import customtkinter as ctk 
-from tkinter import ttk
+from tkinter import font, ttk
 from tkinter import messagebox
 from datetime import datetime
 from database import create_connection
@@ -15,16 +17,17 @@ def create_app():
     #create the main window
     app = ctk.CTk()
 
-    #connect to mysql
+    #connect to sqlite database
     connection = create_connection()
 
     if connection is None:
-        messagebox.showerror(
-            "Database Connection Error",
-            "Cannot connect to MYSQL.Please check your database."
-        )
-        app.destroy()
-        return
+         messagebox.showerror(
+              "Database Connection Error",
+              "Cannot open the SQLlite database."
+         )
+         app.destroy()
+         return
+         
     
 
     #set window titel 
@@ -61,6 +64,23 @@ def create_app():
              current_mode = "light"
              ctk.set_appearance_mode("light")
              theme_button.configure(text="Dark Mode")
+        #update all table colors
+        apply_table_style()
+        #update alternating row colors
+        colors = table_colors[current_mode]
+        for table in (student_table,course_table,registration_table):
+             table.tag_configure("oddrow",
+                                 background=colors["background"],
+                                 foreground=colors["foreground"]
+                                  
+                                 )
+             table.tag_configure(
+                  "evenrow",
+                  background=colors["alternate"],
+                  foreground=colors["foreground"]
+             )
+        
+        
     #theme switching button
     theme_button = ctk.CTkButton(
          header,
@@ -88,18 +108,173 @@ def create_app():
     content_frame.grid(row=1,column=1,padx=15,pady=15,sticky="nsew")
     content_frame.grid_rowconfigure(0,weight=1)
     content_frame.grid_columnconfigure(0,weight=1)
-    #create the three pages
+    #create the four pages
+    dashboard_tab = ctk.CTkFrame(content_frame)
     students_tab = ctk.CTkFrame(content_frame)
     courses_tab = ctk.CTkFrame(content_frame)
     registration_tab = ctk.CTkFrame(content_frame)
 
-    for page in(students_tab,courses_tab,registration_tab):
+    for page in(dashboard_tab,students_tab,courses_tab,registration_tab):
          page.grid(row=0,column=0,sticky="nsew")
 
     #navigation fuction
     def show_page(page):
          page.tkraise()
+
+    #dashboard page summary cards
+
+    dashboard_tab.grid_columnconfigure(0,weight=1)
+    dashboard_tab.grid_rowconfigure(1,weight=1)
+
+    #dashboard heading
+    dashboard_title = ctk.CTkLabel(
+         dashboard_tab,
+         text = "Dashboard Overview",
+         font=("Arial",24,"bold"),
+         text_color=("#173B70","#FFFFFF")
+    )
+    dashboard_title.grid(row=0,column=0,padx=25,pady=(30,20),sticky="w")
+    #frame holding the three dashboard cards
+    dashboard_cards_frame = ctk.CTkFrame(
+         dashboard_tab,
+         fg_color="transparent"
+
+    )
+    dashboard_cards_frame.grid(
+         row=1,column=0,padx=20,pady=20,sticky="new"
+    )
+    dashboard_cards_frame.grid_columnconfigure((0,1,2),weight=1,uniform="dashboard_cards")
+    #total student cards
+    student_card = ctk.CTkFrame(
+         dashboard_cards_frame,
+         corner_radius=15,
+         fg_color=("#EAF1F9","#1F2A3C")
+    )
+    student_card.grid(row=0,column=0,padx=10,pady=10,sticky="ew")
+    student_card_title = ctk.CTkLabel(
+         student_card,
+         text="Total Students",
+         font=("Arial",15,"bold"),
+         text_color=("#173B70","#FFFFFF")
+    )
+    student_card_title.pack(pady=(20,5))
+    student_count_label = ctk.CTkLabel(
+         student_card,
+         text="0",
+         font=("Arial",32,"bold"),
+         text_color=("#1D65A6","#64A5E8")
+    )
+    student_count_label.pack(pady=(5,20))
+
+    student_card_caption = ctk.CTkLabel(
+         student_card,
+         text="Registered student records",
+         font=("Arial",11),
+         text_color=("#52647A","#B8C4D4")
+    )
+    student_card_caption.pack(pady=(5,20))
+
+    #total courses card
+    course_card = ctk.CTkFrame(
+         dashboard_cards_frame,
+         corner_radius=15,
+         fg_color=("#EAF1F9","#1F2A3C")
+    )
+    course_card.grid(row=0,column=1,padx=10,pady=10,sticky="ew")
+
+    course_card_title = ctk.CTkLabel(
+         course_card,
+         text="Total Courses",
+         font=("Arial",15,"bold"),
+         text_color=("#173B70","#FFFFFF")
+    )
+    course_card_title.pack(pady=(20,5))
+    course_count_label = ctk.CTkLabel(
+         course_card,
+         text="0",
+         font=("Arial",32,"bold"),
+         text_color=("#239B75","#55C99D")
+    )
+    course_count_label.pack(pady=5)
+    course_card_caption = ctk.CTkLabel(
+         course_card,
+         text="Availabel course records",
+         font=("Arial",11),
+         text_color=("#52647A","#B8C4D4")
+    )
+    course_card_caption.pack(pady=(5,20))
+
+    #total registrations card
+    registration_card = ctk.CTkFrame(
+         dashboard_cards_frame,
+         corner_radius=15,
+         fg_color=("#EAF1F9","#1f2A3C")
+    )
+    registration_card.grid(row=0,column=2,padx=10,pady=10,sticky="ew")
+    registration_card_title = ctk.CTkLabel(
+         registration_card,
+         text="Total Registrations",
+         font=("Arial",15,"bold"),
+         text_color=("#173B70","#FFFFFF")
+    )
+    registration_card_title.pack(pady=(20,5))
+    registration_count_label = ctk.CTkLabel(
+         registration_card,
+         text="0",
+         font=("Arial",32,"bold"),
+         text_color=("#C17A25","#F0B45C")
+    )
+    registration_count_label.pack(pady=5)
+
+    registration_card_caption = ctk.CTkLabel(
+         registration_card,
+         text="Total registration records",
+         font=("Arial",11),
+         text_color=("#52647A","#B8C4D4")
+    )
+    registration_card_caption.pack(pady=(5,20))
+
+    #function to get dashboard numbers directly from sqlite
+    def refresh_dashboard():
+         cursor = connection.cursor()
+         try:
+              cursor.execute("SELECT COUNT(*) FROM students")
+              total_students = cursor.fetchone()[0]
+              cursor.execute("SELECT COUNT(*) FROM courses")
+              total_courses = cursor.fetchone()[0]
+              cursor.execute("SELECT COUNT(*) FROM registrations")
+              total_registrations = cursor.fetchone()[0]
+
+              student_count_label.configure(text=str(total_students))
+              course_count_label.configure(text=str(total_courses))
+              registration_count_label.configure(text=str(total_registrations))
+         except Exception as e:
+              messagebox.showerror("Dashboard Error",str(e))
+         finally:
+              cursor.close()
+    #function to refresh dashboard when its opened
+    def show_dashboard_page():
+         refresh_dashboard()
+         show_page(dashboard_tab)
+
+
+
+
+
+
+
     #sidebar navigation buttons
+    
+    dashboard_nav = ctk.CTkButton(
+         sidebar,
+         text="Dashboard",
+         command=show_dashboard_page,
+         
+         fg_color="#315B91",
+         hover_color="#426FA8"
+    )
+    dashboard_nav.pack(fill="x",padx=15,pady=8)
+
     student_nav = ctk.CTkButton(sidebar,
                                 text="Students",
                                 command=lambda:
@@ -126,8 +301,8 @@ def create_app():
                                     )
     registraion_nav.pack(fill="x",padx="15",pady=8)
 
-    #show students page first
-    show_page(students_tab)
+    #show dashboard page first and load current numbers
+    show_dashboard_page()
 
     #configure students page layout
     students_tab.grid_columnconfigure(0,weight=1)
@@ -165,26 +340,51 @@ def create_app():
     department_label = ctk.CTkLabel(student_form,text="Department:",font=("Arial",14,"bold"))
     department_label.grid(row=3,column=0,padx=15,pady=12,sticky="w")
 
-    department_entry = ctk.CTkEntry(student_form,placeholder_text="Enter Department",height=38,corner_radius=8,border_width=1)
+    department_entry = ctk.CTkComboBox(student_form,
+                                       values=[
+                                            "Chemical Engineering",
+                                            "Civil Engineering",
+                                            "Computer Science",
+                                            "Construction Technology and Management",
+                                            "Electrical and Computer Engineering",
+                                            "Fashion Design",
+                                            "Food Process Engineering",
+                                            "Garment Engineering",
+                                            "Hydraulics and Water Resources Engineering",
+                                            "Information System",
+                                            "Information Technology",
+                                            "Mechanical Engineering",
+                                            "Software Engineering",
+                                            "Textile Engineering"
+                                       ],
+                                       state="readonly",
+                                       height=38,
+                                       corner_radius=8,
+                                       border_width=1
+                                       )
+    department_entry.set("Select Department")
     department_entry.grid(row=3,column=1,padx=15,pady=12,sticky="ew")
 
     #year of study
     year_label = ctk.CTkLabel(student_form,text="Year of Study:",font=("Arial",14,"bold"))
     year_label.grid(row=4,column=0,padx=15,pady=12,sticky="w")
-    year_entry = ctk.CTkEntry(student_form,placeholder_text="Enter Year of Study",height=38,corner_radius=8,border_width=1)
+    year_entry = ctk.CTkComboBox(student_form,
+                              values=["1","2","3","4","5","6","7"],
+                              state="readonly",
+                              height=38,
+                              corner_radius=8,
+                              border_width=1)
+    year_entry.set("Select Year")
     year_entry.grid(row=4,column=1,padx=15,pady=12,sticky="ew")
 
 
     def clear_fields():
         student_id_entry.delete(0,"end")
         student_name_entry.delete(0,"end")
-        department_entry.delete(0,"end")
-        year_entry.delete(0,"end")
         student_id_entry.configure(placeholder_text="Enter Student ID")
         student_name_entry.configure(placeholder_text="Enter Full Name")
-        department_entry.configure(placeholder_text="Enter Department")
-        year_entry.configure(placeholder_text="Enter Year of Study ")
-
+        department_entry.set("Select Department")
+        year_entry.set("Select Year")
     # add student  function
     def add_student():
         student_id = student_id_entry.get().strip()
@@ -214,7 +414,7 @@ def create_app():
         cursor=None
         try:
             cursor = connection.cursor()
-            query = """INSERT INTO students (student_id,full_name,department,year_of_study)VALUES(%s,%s,%s,%s)"""
+            query = """INSERT INTO students (student_id,full_name,department,year_of_study)VALUES(?,?,?,?)"""
             values = (student_id,student_name,department,year)
             cursor.execute(query,values)
             connection.commit()
@@ -289,7 +489,7 @@ def create_app():
             if student_id != old_student_id:
                 cursor = connection.cursor()
                 cursor.execute(
-                    "SELECT registration_id FROM registrations WHERE student_id = %s",(old_student_id,)
+                    "SELECT registration_id FROM registrations WHERE student_id = ?",(old_student_id,)
                  )
                 existing_registrations = cursor.fetchall()
                 cursor.close()
@@ -312,11 +512,11 @@ def create_app():
             cursor = connection.cursor()
             query = """
                 UPDATE students
-                SET student_id = %s,
-                    full_name = %s,
-                    department = %s,
-                    year_of_study = %s
-                where student_id = %s
+                SET student_id = ?,
+                    full_name = ?,
+                    department = ?,
+                    year_of_study = ?
+                where student_id = ?
             """
             values = (
                 student_id,
@@ -395,15 +595,17 @@ def create_app():
             try:
                 cursor = connection.cursor()
                 #delete the student's registration first
-                cursor .execute("Delete FROM registrations WHERE student_id = %s",(student_id,))
+                cursor .execute("Delete FROM registrations WHERE student_id = ?",(student_id,))
                 #delte the student 
-                cursor.execute("DELETE FROM students WHERE student_id = %s",(student_id,))
+                cursor.execute("DELETE FROM students WHERE student_id = ?",(student_id,))
                 connection.commit()
                 
 
                 #refresh the student table
                 load_students_from_database()
                 load_students()
+                #refresh the registration table
+                load_registration_from_database()
 
                 #clear the input fields
                 clear_fields()
@@ -468,32 +670,73 @@ def create_app():
     )
     clear_button.grid(row=6,column=1,padx=10,pady=12,sticky="ew")
 
-    #style for data tables
-    table_style = ttk.Style()
-
-    table_style.theme_use("clam")
-
-    table_style.configure(
-         "Treeview",
-         background="white",
-         foreground="#263449",
-         rowheight=35,
-         fieldbackground="white",
-         font=("Arial",11)
-    )
-    table_style.configure(
-         "Treeview.Heading",
-         background="#173B70",
-         foreground="white",
-         font=("Arial",11,"bold"),
-         padding=10
-    )
-    table_style.map(
-         "Treeview",
-         background=[("selected","#BBD7F0")],
-         foreground=[("selected","#173B70")]
-    )
-
+    #table colrs for light and dark modes
+    table_colors = {
+         "light":{
+              "header":"#173B70",
+              "background":"#EAF1F9",
+              "alternate":"#DCE8F5",
+              "foreground":"#263449",
+              "selected":"#1D65A6",
+              "selected_text":"white"
+         },
+         "dark":{
+              "header":"#0F2A52",
+              "background":"#1F2A3C",
+              "alternate":"#263449",
+              "foreground":"#FFFFFF",
+              "selected":"#2F6DB5",
+              "selected_text":"white"
+         }
+    }
+    # function to style all data tables
+    def apply_table_style():
+         table_style = ttk.Style()
+         table_style.theme_use("clam")
+         mode = ctk.get_appearance_mode().lower()
+         colors = table_colors[mode]
+         table_style.configure("Treeview",
+                               background=colors["background"],
+                               foreground=colors["foreground"],
+                               fieldbackground=colors["background"],
+                               rowheight=35,
+                               font=("Arial",11),
+                               borderwidth=0          
+                               )
+         table_style.configure("Treeview.Heading",
+                               background=colors["header"],
+                               foreground="white",
+                               font=("Arial",11,"bold"),
+                               padding=10,
+                               borderwidth=0
+                               
+                               )
+         table_style.map(
+              "Treeview",
+              background=[("selected",colors["selected"])],
+              foreground=[("selected",colors["selected_text"])]
+         )
+         #altering row columns
+         table_style.configure(
+              "Treeview",
+              rowheight=35
+         )
+         table_style.configure(
+              "Vertical.TScrollbar",
+              background=colors["header"],
+              troughcolor=colors["background"],
+              bordercolor=colors["background"],
+              arrowcolor="white"
+         )
+         table_style.configure(
+              "Horizontal.TScrollbar",
+              background=colors["header"],
+              troughcolor=colors["background"],
+              bordercolor=colors["background"],
+              arrowcolor="white"
+         )
+    apply_table_style()
+         
     #==================================
     #student record table
     #=================================
@@ -547,13 +790,26 @@ def create_app():
         table_frame,
         columns=columns,
         show="headings",
-        height=8
+        height=8,
+        takefocus=False
+    )
+    student_table.tag_configure(
+         "oddrow",
+         background=table_colors["light"]["background"],
+         foreground=table_colors["light"]["foreground"]
+    )
+    student_table.tag_configure(
+         "evenrow",
+         background=table_colors["light"]["alternate"],
+         foreground=table_colors["light"]["foreground"]
+
     )
     #create vertical scroll bar 
     student_scrollbar = ttk.Scrollbar(
         table_frame,
         orient="vertical",
-        command=student_table.yview
+        command=student_table.yview,
+        style="Vertical.TScrollbar"
     )
     #connect scroll bar to the table 
     student_table.configure(
@@ -589,8 +845,9 @@ def create_app():
             records = cursor.fetchall()
             for student in student_table.get_children():
                 student_table.delete(student)
-            for student in records:
-                student_table.insert("","end",values=student)
+            for index, student in enumerate(records):
+                tag = "oddrow" if index % 2 == 0 else "evenrow"
+                student_table.insert("","end",values=student,tags=(tag,))
             
         except Exception as e:
             messagebox.showerror("Database Error",str(e))
@@ -645,26 +902,52 @@ def create_app():
     course_department_label = ctk.CTkLabel(course_form,text="Department:",font=("Arial",14,"bold"))
     course_department_label.grid(row=3,column=0,padx=15,pady=12,sticky="w")
 
-    course_department_entry = ctk.CTkEntry(course_form,placeholder_text="Enter Department",height=35,corner_radius=8,border_width=1)
+    course_department_entry = ctk.CTkComboBox(course_form,
+                                           values=[
+                                                    "Chemical Engineering",
+                                                    "Civil Engineering",
+                                                    "Computer Science",
+                                                    "Construction Technology and Management",
+                                                    "Electrical and Computer Engineering",
+                                                    "Fashion Design",
+                                                    "Food Process Engineering",
+                                                    "Garment Engineering",
+                                                    "Hydraulics and Water Resources Engineering",
+                                                    "Information System",
+                                                    "Information Technology",
+                                                    "Mechanical Engineering",
+                                                    "Software Engineering",
+                                                    "Textile Engineering"
+                                                    ],
+                                           state="readonly",
+                                           height=35,
+                                           corner_radius=8,
+                                           border_width=1
+                                           )
+    course_department_entry.set("Select Department")
     course_department_entry.grid(row=3,column=1,padx=15,pady=10)
 
     #credit hours
     credit_hours_label = ctk.CTkLabel(course_form,text="Credit Hours:",font=("Arial",14,"bold"))
     credit_hours_label.grid(row=4,column=0,padx=15,pady=12,sticky="w")
 
-    credit_hours_entry = ctk.CTkEntry(course_form,placeholder_text="Enter Credit Hours",height=35,corner_radius=8,border_width=1)
+    credit_hours_entry = ctk.CTkComboBox(course_form,
+                                      values=["1","2","3","4","5","6","7"],
+                                      state="readonly",
+                                      height=35,
+                                      corner_radius=8,
+                                      border_width=1)
+    credit_hours_entry.set("Select Credit Hours")
     credit_hours_entry.grid(row=4,column=1,padx=15,pady=10)
 
     #funstion to clear course input fields
     def clear_course_fields():
         course_code_entry.delete(0,"end")
         course_name_entry.delete(0,"end")
-        course_department_entry.delete(0,"end")
-        credit_hours_entry.delete(0,"end")
         course_code_entry.configure(placeholder_text="Enter Course Code")
         course_name_entry.configure(placeholder_text=("Enter course Name"))
-        course_department_entry.configure(placeholder_text="Enter Department")
-        credit_hours_entry.configure(placeholder_text="Enter Credit Hours")
+        course_department_entry.set("Select Department")
+        credit_hours_entry.set("Select Year")
 
     #function to add a course
     def add_course():
@@ -674,19 +957,13 @@ def create_app():
         credit_hours = credit_hours_entry.get().strip()
 
         #check for empty fields
-        if (course_code == "" or course_name == "" or department == "" or credit_hours == "" ):
+        if (course_code == "" or course_name == "" or department == "" or department == "Select Department" or credit_hours == "" or credit_hours == "Select Credit Hours" ):
             messagebox.showwarning(
                 "Missing Informtion",
-                "Please fill in all course information"
+                "Please fill in all course information and select a department and credit hours."
             )
             return
-        #check whether credit hours are numeric
-        if not credit_hours.isdigit() or int(credit_hours)<=0:
-            messagebox.showwarning(
-                            "Invalid Credit Hours ",
-                            "Credit hours must be a posituve whole number."
-                        )
-            return
+
         #check for duplicate course code
         for item in course_table.get_children():
             existing_values = course_table.item(item,"values")
@@ -703,7 +980,7 @@ def create_app():
             cursor = connection.cursor()
             query = """
                 INSERT INTO courses(course_code,course_name,department,credit_hours)
-                VALUES (%s,%s,%s,%s)
+                VALUES (?,?,?,?)
                 """
             values = (course_code,course_name,department,credit_hours)
             cursor.execute(query,values)
@@ -789,14 +1066,26 @@ def create_app():
         course_table_frame,
         columns=course_columns,
         show="headings",
-        height=10
+        height=10,
+        takefocus=False
     )
+    course_table.tag_configure(
+        "oddrow",
+        background=table_colors["light"]["background"],
+        foreground=table_colors["light"]["foreground"]
+    )
+    course_table.tag_configure(
+         "evenrow",
+         background=table_colors["light"]["alternate"],
+         foreground=table_colors["light"]["foreground"]
 
+    )
     
     #create vertical scroll bar
     course_scrollbar = ttk.Scrollbar(course_table_frame,
                                      orient="vertical",
-                                     command=course_table.yview
+                                     command=course_table.yview,
+                                     style="Vertical.TScrollbar"
                                      )
     #connect scroll bar to table
     course_table.configure(yscrollcommand=course_scrollbar.set
@@ -827,11 +1116,13 @@ def create_app():
             records = cursor.fetchall()
             for course in course_table.get_children():
                 course_table.delete(course)
-            for course in records:
-                course_table.insert(
+            for index, course in enumerate(records):
+                    tag = "oddrow" if index % 2 == 0 else "evenrow"
+                    course_table.insert(
                     "",
                     "end",
-                    values=course
+                    values=course,
+                    tags=(tag,)
                 )
             
         except Exception as e:
@@ -868,18 +1159,12 @@ def create_app():
         credit_hours = credit_hours_entry.get().strip()
 
         #check for empty fields
-        if (course_code == "" or course_name == "" or department == "" or credit_hours == ""):
+        if (course_code == "" or course_name == "" or department == "" or department == "Select Department" or credit_hours == "" or credit_hours == "Select Credit Hours" ):
             messagebox.showwarning("Missing Information",
-                                   "Please fill in all course information.")
+                                   "Please fill in all course information and select a department and credit hours.")
             return
 
-        #validate credit hour
-        if not credit_hours.isdigit() or int(credit_hours)<=0:
-            messagebox.showwarning(
-                "Invalid crdeit hours",
-                "Credit hours must be a postivie whole number."
-            )
-            return
+
 
         #check whether a course is selected 
         selected_item = course_table.selection()
@@ -910,7 +1195,7 @@ def create_app():
             if course_code != old_course_code:
                 cursor = connection.cursor()
                 cursor.execute(
-                    "SELECT registration_id FROM registrations WHERE course_code = %s",(old_course_code,)
+                    "SELECT registration_id FROM registrations WHERE course_code = ?",(old_course_code,)
                 )
                 existing_registration = cursor.fetchall()
                 
@@ -936,11 +1221,11 @@ def create_app():
 
             query = """
                     UPDATE courses
-                    SET course_code = %s,
-                        course_name = %s,
-                        department = %s,
-                        credit_hours = %s
-                    WHERE course_code = %s
+                    SET course_code = ?,
+                        course_name = ?,
+                        department = ?,
+                        credit_hours = ?
+                    WHERE course_code = ?
                     """
             values = (
                 course_code,
@@ -994,11 +1279,11 @@ def create_app():
             try:
                 cursor = connection.cursor()
                 cursor.execute(
-                    "DELETE FROM registrations WHERE course_code = %s",
+                    "DELETE FROM registrations WHERE course_code = ?",
                     (course_code,)
                 )
                 cursor.execute(
-                    "DELETE FROM courses WHERE course_code = %s",
+                    "DELETE FROM courses WHERE course_code = ?",
                     (course_code,)
                 )
                 connection.commit()
@@ -1006,6 +1291,7 @@ def create_app():
 
                 load_courses_from_database()
                 load_courses()
+                load_registration_from_database()
                 clear_course_fields()
 
                 messagebox.showinfo(
@@ -1159,7 +1445,24 @@ def create_app():
     academic_year_label = ctk.CTkLabel(registration_form,text="Academic Year:",font=("Arial",14,"bold"))
     academic_year_label.grid(row=4,column=0,padx=15,pady=10)
 
-    academic_year_entry = ctk.CTkEntry(registration_form,placeholder_text="Example:2026/2027",border_width=1,)
+    #generate academic year option
+    current_date = datetime.now()
+    if current_date.month >=8:
+         current_academic_year = current_date.year
+    else:
+         current_academic_year = current_date.year - 1
+    academic_year_options = [
+         f"{year}/{year+1}"
+         for year in range(
+              current_academic_year - 3,
+              current_academic_year + 3
+         )
+    ]
+    #academic year dropdown
+    academic_year_entry = ctk.CTkComboBox(registration_form,values=academic_year_options,state="readonly",border_width=1)
+    academic_year_entry.set(
+         f"{current_academic_year}/{current_academic_year + 1}"
+    )
     academic_year_entry.grid(row=4,column=1,padx=15,pady=10)
 
     #===================================================
@@ -1198,7 +1501,18 @@ def create_app():
 
     #define registration table columns
     registration_columns = ("registration_id","student_id","student_name","department","course_code","course_name","semester","academic_year","registration_date")
-    registration_table =  ttk.Treeview(registration_table_frame,columns=registration_columns,show="headings",height=10)
+    registration_table =  ttk.Treeview(registration_table_frame,columns=registration_columns,show="headings",height=10,takefocus=False)
+    registration_table.tag_configure(
+         "oddrow",
+         background=table_colors["light"]["background"],
+         foreground=table_colors["light"]["foreground"]
+    )
+    registration_table.tag_configure(
+         "evenrow",
+         background=table_colors["light"]["alternate"],
+         foreground=table_colors["light"]["foreground"]
+
+    )
 
     #set column headings
     registration_table.heading("registration_id",text="Registration ID")
@@ -1232,7 +1546,7 @@ def create_app():
                         c.course_name,
                         r.semester,
                         r.academic_year,
-                        r.registration_date
+                        DATE(r.registration_date, 'localtime') AS registration_date
                     FROM registrations r 
                     JOIN students s ON
                     r.student_id = s.student_id
@@ -1244,8 +1558,9 @@ def create_app():
 
             for registration in registration_table.get_children():
                 registration_table.delete(registration)
-            for record in records:
-                registration_table.insert("","end",values=record)
+            for index, record in enumerate(records):
+                tag = "oddrow" if index % 2 == 0 else "evenrow"
+                registration_table.insert("","end",values=record,tags=(tag,))
             
         except Exception as e:
             messagebox.showerror("Database Error",str(e))
@@ -1256,7 +1571,7 @@ def create_app():
 
 
     #vertical scroll bar
-    registration_scrollbar = ttk.Scrollbar(registration_table_frame,orient="vertical",command=registration_table.yview)
+    registration_scrollbar = ttk.Scrollbar(registration_table_frame,orient="vertical",command=registration_table.yview,style="Vertical.TScrollbar")
     registration_table.configure(yscrollcommand=registration_scrollbar.set)
     registration_scrollbar.grid(row=2,column=1,sticky="ns")
 
@@ -1290,16 +1605,16 @@ def create_app():
                                 c.course_name,
                                 r.semester,
                                 r.academic_year,
-                                r.registration_date
+                                DATE(r.registration_date, 'localtime') AS registration_date
                                 FROM registrations r 
                                 JOIN students s ON
                                 r.student_id = s.student_id
                                 JOIN courses c ON 
                                 r.course_code = c.course_code
                                 WHERE 
-                                LOWER(r.student_id) LIKE %s
+                                LOWER(r.student_id) LIKE ?
                                 OR
-                                LOWER(r.course_code) LIKE %s
+                                LOWER(r.course_code) LIKE ?
                             """
                 search_pattern = "%" + search_value + "%"
                 cursor.execute(query,(search_pattern,search_pattern))
@@ -1356,7 +1671,7 @@ def create_app():
                 #delete registration from mysql
                 cursor = connection.cursor()
                 query = """
-                            DELETE FROM registrations WHERE registration_id = %s
+                            DELETE FROM registrations WHERE registration_id = ?
                         """
                 cursor.execute(query,(registration_id,))
                 connection.commit()
@@ -1414,18 +1729,6 @@ def create_app():
         selected_course = course_combo.get()
         semester = semester_combo.get()
         academic_year = academic_year_entry.get().strip()
-        if (
-            len(academic_year) !=9
-            or academic_year[4] != "/"
-            or not academic_year[:4].isdigit()
-            or not academic_year[5:].isdigit()
-            or int(academic_year[5:]) != int(academic_year[:4]) + 1
-        ):
-            messagebox.showwarning(
-                "Invalid Academic Year",
-                "Enter the academic year in this format: 2026/2027" 
-            )
-            return
         
 
         #check student selection
@@ -1447,6 +1750,20 @@ def create_app():
                 "Please enter the academic year"
             )
             return
+        #validate academic year format
+        if (
+                    len(academic_year) !=9
+                    or academic_year[4] != "/"
+                    or not academic_year[:4].isdigit()
+                    or not academic_year[5:].isdigit()
+                    or int(academic_year[5:]) != int(academic_year[:4]) + 1
+                ):
+                    messagebox.showwarning(
+                        "Invalid Academic Year",
+                        "Please select a valid academic year." 
+                    )
+                    return
+                
         #extract student and course code
         student_id = selected_student.split("-",1)[0].strip()
         course_code = selected_course.split("-",1)[0].strip()
@@ -1473,23 +1790,31 @@ def create_app():
 
             )
             return
-        #check for duplicate registration
-        for item in registration_table.get_children():
-            existing = registration_table.item(item,"values")
-            if (
-                existing[1] == student_id and existing[4] == course_code and existing[6] == semester and existing[7] == academic_year
-            ):
-                messagebox.showwarning(
-                    "Duplicate Registration",
-                    "This student is already registerd for this course in this semester and academic year."
-                )
-                return
+        #check for dupliacte registration in SQLite database
+        cursor = connection.cursor()
+        cursor.execute(
+            """
+                        SELECT registration_id FROM registrations
+                        WHERE student_id = ?
+                        AND course_code = ?
+                        AND semester = ?
+                        AND academic_year = ?
+            """,
+            (student_id,course_code,semester,academic_year)
+        )
+        if cursor.fetchone():
+             messagebox.showwarning(
+                  "Duplicate Registration",
+                  "This student is already registered for this course in this semester and academic year."
+             )
+             return
+        cursor.close()
         #save registration to mysql
         cursor=None
         try:
             cursor = connection.cursor()
             query = """
-                        INSERT INTO registrations (student_id,course_code,semester,academic_year)VALUES(%s,%s,%s,%s)
+                        INSERT INTO registrations (student_id,course_code,semester,academic_year)VALUES(?,?,?,?)
                     """
             values = (
                 student_id,
@@ -1505,7 +1830,7 @@ def create_app():
                 "Success",
                 "Student registered successfully!"
             )
-            academic_year_entry.delete(0,"end")
+            academic_year_entry.set(f"{current_academic_year}/{current_academic_year + 1}")
         except Exception as e:
             connection.rollback()
             if "Duplicate entry" in str(e):
@@ -1552,7 +1877,7 @@ def create_app():
 
     #close databse connection when application closes
     def close_application():
-        if connection and connection.is_connected():
+        if connection:
             connection.close()
         app.destroy()
     app.protocol("WM_DELETE_WINDOW",close_application)
