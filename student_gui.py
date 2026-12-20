@@ -124,7 +124,8 @@ def create_app():
     #dashboard page summary cards
 
     dashboard_tab.grid_columnconfigure(0,weight=1)
-    dashboard_tab.grid_rowconfigure(1,weight=1)
+    dashboard_tab.grid_rowconfigure(1,weight=0)
+    dashboard_tab.grid_rowconfigure(2,weight=1)
 
     #dashboard heading
     dashboard_title = ctk.CTkLabel(
@@ -233,6 +234,41 @@ def create_app():
          text_color=("#52647A","#B8C4D4")
     )
     registration_card_caption.pack(pady=(5,20))
+
+    #frame holding the lower dash board
+    dashboard_lower_frame = ctk.CTkFrame(
+         dashboard_tab,
+         fg_color="transparent"
+    )
+    dashboard_lower_frame.grid(row=2,column=0,padx=20,pady=10,sticky="nsew")
+    dashboard_lower_frame.grid_columnconfigure(0,weight=1)
+    dashboard_lower_frame.grid_columnconfigure(1,weight=1)
+    dashboard_lower_frame.grid_rowconfigure(0,weight=1)
+
+    #registration overview panel
+    registration_overview_frame = ctk.CTkFrame(
+         dashboard_lower_frame,
+         corner_radius=12,
+         fg_color=("white","#263449")
+    )
+    registration_overview_frame.grid(row=0,column=0,padx=(0,5),pady=10,sticky="nsew")
+    #blue heading bar
+    overview_heading_frame = ctk.CTkFrame(
+         registration_overview_frame,
+         corner_radius=8,
+         fg_color=("#174A91","#174A91"),
+         height=50
+         )
+    overview_heading_frame.pack(fill="x",padx=0,pady=0)
+    overview_heading_frame.pack_propagate(False)
+
+    overview_heading = ctk.CTkLabel(
+         overview_heading_frame,
+         text="Registration Overview",
+         font=("Arial",19,"bold"),
+         text_color="white"
+    )
+    overview_heading.pack(side="left",padx=18,pady=10)
 
     #function to get dashboard numbers directly from sqlite
     def refresh_dashboard():
