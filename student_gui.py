@@ -135,7 +135,7 @@ def create_app():
          font=("Arial",24,"bold"),
          text_color=("#173B70","#FFFFFF")
     )
-    dashboard_title.grid(row=0,column=0,padx=25,pady=(30,20),sticky="w")
+    dashboard_title.grid(row=0,column=0,padx=25,pady=(15,5),sticky="w")
     #frame holding the three dashboard cards
     dashboard_cards_frame = ctk.CTkFrame(
          dashboard_tab,
@@ -143,7 +143,7 @@ def create_app():
 
     )
     dashboard_cards_frame.grid(
-         row=1,column=0,padx=20,pady=20,sticky="new"
+         row=1,column=0,padx=20,pady=(5,0),sticky="new"
     )
     dashboard_cards_frame.grid_columnconfigure((0,1,2),weight=1,uniform="dashboard_cards")
     #total student cards
@@ -152,21 +152,23 @@ def create_app():
          corner_radius=15,
          fg_color=("#EAF1F9","#1F2A3C")
     )
+    student_card.configure(height=110)
+    student_card.pack_propagate(False)
     student_card.grid(row=0,column=0,padx=10,pady=10,sticky="ew")
     student_card_title = ctk.CTkLabel(
          student_card,
          text="Total Students",
-         font=("Arial",15,"bold"),
+         font=("Arial",14,"bold"),
          text_color=("#173B70","#FFFFFF")
     )
-    student_card_title.pack(pady=(20,5))
+    student_card_title.pack(pady=(10,3))
     student_count_label = ctk.CTkLabel(
          student_card,
          text="0",
-         font=("Arial",32,"bold"),
+         font=("Arial",27,"bold"),
          text_color=("#1D65A6","#64A5E8")
     )
-    student_count_label.pack(pady=(5,20))
+    student_count_label.pack(pady=3)
 
     student_card_caption = ctk.CTkLabel(
          student_card,
@@ -174,7 +176,7 @@ def create_app():
          font=("Arial",11),
          text_color=("#52647A","#B8C4D4")
     )
-    student_card_caption.pack(pady=(5,20))
+    student_card_caption.pack(pady=(3,10))
 
     #total courses card
     course_card = ctk.CTkFrame(
@@ -182,29 +184,31 @@ def create_app():
          corner_radius=15,
          fg_color=("#EAF1F9","#1F2A3C")
     )
+    course_card.configure(height=110)
+    course_card.pack_propagate(False)
     course_card.grid(row=0,column=1,padx=10,pady=10,sticky="ew")
 
     course_card_title = ctk.CTkLabel(
          course_card,
          text="Total Courses",
-         font=("Arial",15,"bold"),
+         font=("Arial",14,"bold"),
          text_color=("#173B70","#FFFFFF")
     )
-    course_card_title.pack(pady=(20,5))
+    course_card_title.pack(pady=(10,3))
     course_count_label = ctk.CTkLabel(
          course_card,
          text="0",
-         font=("Arial",32,"bold"),
+         font=("Arial",27,"bold"),
          text_color=("#239B75","#55C99D")
     )
-    course_count_label.pack(pady=5)
+    course_count_label.pack(pady=3)
     course_card_caption = ctk.CTkLabel(
          course_card,
          text="Availabel course records",
          font=("Arial",11),
          text_color=("#52647A","#B8C4D4")
     )
-    course_card_caption.pack(pady=(5,20))
+    course_card_caption.pack(pady=(3,10))
 
     #total registrations card
     registration_card = ctk.CTkFrame(
@@ -212,21 +216,23 @@ def create_app():
          corner_radius=15,
          fg_color=("#EAF1F9","#1f2A3C")
     )
+    registration_card.configure(height=110)
+    registration_card.pack_propagate(False)
     registration_card.grid(row=0,column=2,padx=10,pady=10,sticky="ew")
     registration_card_title = ctk.CTkLabel(
          registration_card,
          text="Total Registrations",
-         font=("Arial",15,"bold"),
+         font=("Arial",14,"bold"),
          text_color=("#173B70","#FFFFFF")
     )
-    registration_card_title.pack(pady=(20,5))
+    registration_card_title.pack(pady=(10,3))
     registration_count_label = ctk.CTkLabel(
          registration_card,
          text="0",
-         font=("Arial",32,"bold"),
+         font=("Arial",27,"bold"),
          text_color=("#C17A25","#F0B45C")
     )
-    registration_count_label.pack(pady=5)
+    registration_count_label.pack(pady=3)
 
     registration_card_caption = ctk.CTkLabel(
          registration_card,
@@ -234,14 +240,14 @@ def create_app():
          font=("Arial",11),
          text_color=("#52647A","#B8C4D4")
     )
-    registration_card_caption.pack(pady=(5,20))
+    registration_card_caption.pack(pady=(3,10))
 
     #frame holding the lower dash board
     dashboard_lower_frame = ctk.CTkFrame(
          dashboard_tab,
          fg_color="transparent"
     )
-    dashboard_lower_frame.grid(row=2,column=0,padx=20,pady=10,sticky="nsew")
+    dashboard_lower_frame.grid(row=2,column=0,padx=20,pady=(0,5),sticky="nsew")
     dashboard_lower_frame.grid_columnconfigure(0,weight=1)
     dashboard_lower_frame.grid_columnconfigure(1,weight=1)
     dashboard_lower_frame.grid_rowconfigure(0,weight=1)
@@ -438,27 +444,32 @@ def create_app():
                 overview_chart_frame,
                 fg_color="transparent"
                         )
-                course_frame.pack(fill="x",pady=7)
+                course_frame.pack(fill="x",pady=3)
+                course_info_frame = ctk.CTkFrame(
+                     course_frame,
+                     fg_color="transparent"
+                )
+                course_info_frame.pack(fill="x")
                 course_label = ctk.CTkLabel(
-                course_frame,
-                text=f"{course_code} - {course_name}",
-                font=("Arial",12,"bold"),
-                anchor="w"
-                        )
-                course_label.pack(fill="x")
+                     course_info_frame,
+                     text=f"{course_code} - {course_name}",
+                     font=("Arial",12,"bold"),
+                     anchor="w"
+                )
+                course_label.pack(side="left")
                 count_label = ctk.CTkLabel(
-                course_frame,
-                text=str(total),
-                font=("Arial",11),
-                anchor="e"
-                        )
-                count_label.pack(fill="x")
+                     course_info_frame,
+                     text=str(total),
+                     font=("Arial",11),
+                     anchor="e"
+                )
+                count_label.pack(side="right")
                 progress = ctk.CTkProgressBar(
                 course_frame,
                 height=12,
                 progress_color="#2875D2"
                         )
-                progress.pack(fill="x",pady=(3,0))
+                progress.pack(fill="x",pady=(0,0))
                 progress.set(total / maximum)
          except Exception as e:
                      messagebox.showerror(
