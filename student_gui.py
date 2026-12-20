@@ -269,6 +269,14 @@ def create_app():
          text_color="white"
     )
     overview_heading.pack(side="left",padx=18,pady=10)
+    #frame holding the course regustration chart
+    overview_chart_frame = ctk.CTkFrame(
+         registration_overview_frame,
+         fg_color="transparent"
+    )
+    overview_chart_frame.pack(
+         fill="both",expand=True,padx=15,pady=15
+    )
 
     #recent registration panel
     recent_registrations_frame = ctk.CTkFrame(
@@ -318,6 +326,73 @@ def create_app():
     recent_registrations_table.column("semester",width=85,anchor="center")
     recent_registrations_table.column("year",width=100,anchor="center")
     recent_registrations_table.pack(fill="both",expand=True)
+    #function to display course registration overview
+    def refresh_registration_chart():
+         #clear previous chart contents
+         for widget in overview_chart_frame.winfo_children():
+                widget.destroy()
+         cursor = connection.cursor()
+         try:
+            cursor.execute("""
+                                SELECT 
+                                    c.course_code,
+                                    c.course_name,
+                                COUNT(r.registration_id)
+                                FROM courses c
+                                LEFT JOIN registrations r
+                                    ON c.course_code = r.course_code
+                                GROUP BY c.course_code,c.course_name
+                                    ORDER BY
+                                COUNT(r.registration_id) DESC
+
+                                """)
+            records = cursor.fetchall()
+            if not records:
+                no_data_label = ctk.CTkLabel(
+                overview_chart_frame,
+                text="NO courses available yet.",
+                font=("Arial",14),
+                text_color="gray"
+
+                        )
+                no_data_label.pack(pady=20)
+                return
+            maximum = max(record[2] for record in records)
+            maximum = max(maximum,1)
+            for course_code, course_name, total in records:
+                course_frame = ctk.CTkFrame(
+                overview_chart_frame,
+                fg_color="transparent"
+                        )
+                course_frame.pack(fill="x",pady=7)
+                course_label = ctk.CTkLabel(
+                course_frame,
+                text=f"{course_code} - {course_name}",
+                font=("Arial",12,"bold"),
+                anchor="w"
+                        )
+                course_label.pack(fill="x")
+                count_label = ctk.CTkLabel(
+                course_frame,
+                text=str(total),
+                font=("Arial",11),
+                anchor="e"
+                        )
+                count_label.pack(fill="x")
+                progress = ctk.CTkProgressBar(
+                course_frame,
+                height=12,
+                progress_color="#2875D2"
+                        )
+                progress.pack(fill="x",pady=(3,0))
+                progress.set(total / maximum)
+         except Exception as e:
+                     messagebox.showerror(
+                          "Registration Chart Error",str(e)
+                     )
+         finally:
+                cursor.close()         
+
     #function to load the five most recent registrations
     def refresh_recent_registrations():
          #clear old records from the table
@@ -373,6 +448,7 @@ def create_app():
     def show_dashboard_page():
          refresh_dashboard()
          refresh_recent_registrations()
+         refresh_registration_chart()
          show_page(dashboard_tab)
 
 
