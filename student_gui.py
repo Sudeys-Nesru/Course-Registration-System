@@ -1,6 +1,4 @@
-#import customtkinter
 from operator import index
-
 import customtkinter as ctk 
 from tkinter import font, ttk
 from tkinter import messagebox
@@ -2069,25 +2067,29 @@ def create_app():
 
             )
             return
-        #check for dupliacte registration in SQLite database
-        cursor = connection.cursor()
-        cursor.execute(
-            """
-                        SELECT registration_id FROM registrations
-                        WHERE student_id = ?
-                        AND course_code = ?
-                        AND semester = ?
-                        AND academic_year = ?
-            """,
-            (student_id,course_code,semester,academic_year)
-        )
-        if cursor.fetchone():
-             messagebox.showwarning(
-                  "Duplicate Registration",
-                  "This student is already registered for this course in this semester and academic year."
-             )
-             return
-        cursor.close()
+        #check for duplicate registration in SQLite database
+        cursor = None
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                """
+                            SELECT registration_id FROM registrations
+                            WHERE student_id = ?
+                            AND course_code = ?
+                            AND semester = ?
+                            AND academic_year = ?
+                """,
+                (student_id,course_code,semester,academic_year)
+            )
+            if cursor.fetchone():
+                messagebox.showwarning(
+                    "Duplicate Registration",
+                    "This student is already registered for this course in this semester and academic year."
+                )
+                return
+        finally:
+             if cursor is not None:
+                  cursor.close()
         #save registration to mysql
         cursor=None
         try:
