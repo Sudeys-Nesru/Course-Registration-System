@@ -1176,33 +1176,27 @@ def create_app():
 
     #department
 
-    course_department_label = ctk.CTkLabel(course_form,text="Department:",font=("Arial",14,"bold"))
-    course_department_label.grid(row=3,column=0,padx=15,pady=12,sticky="w")
+    course_college_label = ctk.CTkLabel(course_form,text="College:",font=("Arial",14,"bold"))
+    course_college_label.grid(row=3,column=0,padx=15,pady=12,sticky="w")
 
-    course_department_entry = ctk.CTkComboBox(course_form,
+    course_college_entry = ctk.CTkComboBox(course_form,
                                            values=[
-                                                    "Chemical Engineering",
-                                                    "Civil Engineering",
-                                                    "Computer Science",
-                                                    "Construction Technology and Management",
-                                                    "Electrical and Computer Engineering",
-                                                    "Fashion Design",
-                                                    "Food Process Engineering",
-                                                    "Garment Engineering",
-                                                    "Hydraulics and Water Resources Engineering",
-                                                    "Information System",
-                                                    "Information Technology",
-                                                    "Mechanical Engineering",
-                                                    "Software Engineering",
-                                                    "Textile Engineering"
-                                                    ],
+                                                    "College of Computing and Informatics",
+                                                    "College of Medicine and Health sciences",
+                                                    "College of Engineering and Technology",
+                                                    "College of Business and Economics",
+                                                    "College of Natural and Computational Science ",
+                                                    "College of Agriculture and Natural Resource",
+                                                    "College of Social Science and Humanities ",
+                                                    "College of Education and  Behavioral sciences"
+                                                   ],
                                            state="readonly",
                                            height=35,
                                            corner_radius=8,
                                            border_width=1
                                            )
-    course_department_entry.set("Select Department")
-    course_department_entry.grid(row=3,column=1,padx=15,pady=10)
+    course_college_entry.set("Select College")
+    course_college_entry.grid(row=3,column=1,padx=15,pady=10)
 
     #credit hours
     credit_hours_label = ctk.CTkLabel(course_form,text="Credit Hours:",font=("Arial",14,"bold"))
@@ -1223,14 +1217,14 @@ def create_app():
         course_name_entry.delete(0,"end")
         course_code_entry.configure(placeholder_text="Enter Course Code")
         course_name_entry.configure(placeholder_text=("Enter course Name"))
-        course_department_entry.set("Select Department")
+        course_college_entry.set("Select Department")
         credit_hours_entry.set("Select Credit hour")
 
     #function to add a course
     def add_course():
         course_code = course_code_entry.get().strip()
         course_name = course_name_entry.get().strip()
-        department = course_department_entry.get().strip()
+        department = course_college_entry.get().strip()
         credit_hours = credit_hours_entry.get().strip()
 
         #check for empty fields
@@ -1422,8 +1416,8 @@ def create_app():
             course_code_entry.insert(0,course[0])
             course_name_entry.delete(0,"end")
             course_name_entry.insert(0,course[1])
-            course_department_entry.delete(0,"end")
-            course_department_entry.insert(0,course[2])
+            course_college_entry.delete(0,"end")
+            course_college_entry.insert(0,course[2])
             credit_hours_entry.delete(0,"end")
             credit_hours_entry.insert(0,course[3])
     course_table.bind("<<TreeviewSelect>>",select_course)
@@ -1432,7 +1426,7 @@ def create_app():
     def update_course():
         course_code  = course_code_entry.get().strip()
         course_name = course_name_entry.get().strip()
-        department = course_department_entry.get().strip()
+        department = course_college_entry.get().strip()
         credit_hours = credit_hours_entry.get().strip()
 
         #check for empty fields
