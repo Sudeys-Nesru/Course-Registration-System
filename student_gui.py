@@ -724,10 +724,8 @@ def create_app():
             student_id_entry.insert(0,student[0])
             student_name_entry.delete(0,"end")
             student_name_entry.insert(0,student[1])
-            department_entry.delete(0,"end")
-            department_entry.insert(0,student[2])
-            year_entry.delete(0,"end")
-            year_entry.insert(0,student[3])
+            department_entry.set(student[2])
+            year_entry.set(student[3])
     def update_student():
         student_id = student_id_entry.get().strip()
         student_name = student_name_entry.get().strip()
@@ -1416,10 +1414,8 @@ def create_app():
             course_code_entry.insert(0,course[0])
             course_name_entry.delete(0,"end")
             course_name_entry.insert(0,course[1])
-            course_college_entry.delete(0,"end")
-            course_college_entry.insert(0,course[2])
-            credit_hours_entry.delete(0,"end")
-            credit_hours_entry.insert(0,course[3])
+            course_college_entry.set(course[2])
+            credit_hours_entry.set(course[3])
     course_table.bind("<<TreeviewSelect>>",select_course)
 
     #function to upadte a course 
