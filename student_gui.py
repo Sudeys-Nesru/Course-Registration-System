@@ -955,14 +955,7 @@ def create_app():
               "selected":"#1D65A6",
               "selected_text":"white"
          },
-         "dark":{
-              "header":"#0F2A52",
-              "background":"#1F2A3C",
-              "alternate":"#263449",
-              "foreground":"#FFFFFF",
-              "selected":"#2F6DB5",
-              "selected_text":"white"
-         }
+         
     }
     # function to style all data tables
     def apply_table_style():
