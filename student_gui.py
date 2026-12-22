@@ -578,8 +578,8 @@ def create_app():
                                     )
     registraion_nav.pack(fill="x",padx="15",pady=8)
 
-    #show dashboard page first and load current numbers
-    show_dashboard_page()
+    #show students page first
+    show_page(students_tab)
 
     #configure students page layout
     students_tab.grid_columnconfigure(0,weight=1)
@@ -954,8 +954,7 @@ def create_app():
               "foreground":"#263449",
               "selected":"#1D65A6",
               "selected_text":"white"
-         },
-         
+         },         
     }
     # function to style all data tables
     def apply_table_style():
