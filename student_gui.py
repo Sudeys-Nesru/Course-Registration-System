@@ -50,51 +50,6 @@ def create_app():
     heading = ctk.CTkLabel(header,text="COURSE REGISTRATION SYSTEM",font=("Arial",24,"bold"),text_color=("#173B70","#FFFFFF"))
     heading.grid(row=0,column=0,padx=25,pady=20,sticky="w")
 
-    #function to switch between light and dark mode
-    current_mode = "light"
-    def toggle_appearance():
-        nonlocal current_mode
-        if current_mode == "light":
-            current_mode = "dark"
-            ctk.set_appearance_mode("dark")
-            theme_button.configure(text="Light Mode")
-        else:
-             current_mode = "light"
-             ctk.set_appearance_mode("light")
-             theme_button.configure(text="Dark Mode")
-        #update all table colors
-        apply_table_style()
-        #update alternating row colors
-        colors = table_colors[current_mode]
-        for table in (student_table,course_table,registration_table):
-             table.tag_configure("oddrow",
-                                 background=colors["background"],
-                                 foreground=colors["foreground"]
-                                  
-                                 )
-             table.tag_configure(
-                  "evenrow",
-                  background=colors["alternate"],
-                  foreground=colors["foreground"]
-             )
-        
-        
-    #theme switching button
-    theme_button = ctk.CTkButton(
-         header,
-         text="Dark Mode",
-         command=toggle_appearance,
-         width=120,
-         height=35,
-         corner_radius=8,
-         font=("Arial",13,"bold"),
-         fg_color="#315B91",
-         hover_color="#426FA8"
-    )
-    theme_button.grid(row=0,column=1,padx=20,pady=20,)
-
-         
-
     #sidebar
     sidebar = ctk.CTkFrame(app,width=210,corner_radius=0,fg_color="#173B70")
     sidebar.grid(row=1,column=0,sticky="nsew")
@@ -107,12 +62,11 @@ def create_app():
     content_frame.grid_rowconfigure(0,weight=1)
     content_frame.grid_columnconfigure(0,weight=1)
     #create the four pages
-    dashboard_tab = ctk.CTkFrame(content_frame)
     students_tab = ctk.CTkFrame(content_frame)
     courses_tab = ctk.CTkFrame(content_frame)
     registration_tab = ctk.CTkFrame(content_frame)
 
-    for page in(dashboard_tab,students_tab,courses_tab,registration_tab):
+    for page in(students_tab,courses_tab,registration_tab):
          page.grid(row=0,column=0,sticky="nsew")
 
     #navigation fuction
@@ -1713,9 +1667,5 @@ def create_app():
             connection.close()
         app.destroy()
     app.protocol("WM_DELETE_WINDOW",close_application)
-
-
-
-
 
     return app
